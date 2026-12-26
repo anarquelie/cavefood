@@ -18,7 +18,10 @@ function cleanRow(row, timeZone) {
 }
 
 function readAll(sheet) {
-  const timeZone = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+  // Some sheets give no usable time zone, and formatDate then fails, so fall back
+  const fromSheet = SpreadsheetApp.getActiveSpreadsheet().getSpreadsheetTimeZone();
+  const timeZone = (typeof fromSheet === 'string' && fromSheet)
+    || Session.getScriptTimeZone() || 'Europe/Paris';
   return {
     success: true,
     version: 2,

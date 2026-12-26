@@ -546,6 +546,31 @@
             return `${value < 0 ? '−⁠' : ''}€${text}`;
         }
 
+        // Month names under a chart. ticks: [{ x, year, month }], month 0–11.
+        // Skips months when the names would overlap, and adds the year when it changes.
+        function drawMonthLabels(ctx, ticks, y) {
+            const labelsEvery = every => {
+                const labels = [];
+                let shownYear = null;
+                ticks.forEach((tick, i) => {
+                    if (i % every !== 0) return;
+                    const withYear = shownYear !== null && tick.year !== shownYear;
+                    const text = new Date(tick.year, tick.month, 1).toLocaleDateString('en-US',
+                        withYear ? { month: 'short', year: '2-digit' } : { month: 'short' });
+                    labels.push({ text, x: tick.x, width: ctx.measureText(text).width });
+                    shownYear = tick.year;
+                });
+                return labels;
+            };
+            const fits = labels => labels.every((label, i) => i === 0 ||
+                label.x - labels[i - 1].x >= (label.width + labels[i - 1].width) / 2 + 8);
+
+            let every = 1;
+            let labels = labelsEvery(every);
+            while (!fits(labels) && every < ticks.length) labels = labelsEvery(++every);
+            labels.forEach(label => ctx.fillText(label.text, label.x, y));
+        }
+
         function esc(text) {
             return String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         }
@@ -1092,13 +1117,10 @@
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'alphabetic';
 
-                points.forEach(point => {
-                    ctx.fillText(
-                        point.label,
-                        point.x,
-                        height - paddingBottom + 22
-                    );
-                });
+                drawMonthLabels(ctx, points.map((point, i) => {
+                    const [year, month] = sortedMonths[i].split('-').map(Number);
+                    return { x: point.x, year, month: month - 1 };
+                }), height - paddingBottom + 22);
 
             };
 
@@ -1471,9 +1493,9 @@
                 ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'alphabetic';
-                monthlyData.forEach((data, index) => {
-                    ctx.fillText(data.month, paddingLeft + index * xStep, height - paddingBottom + 22);
-                });
+                drawMonthLabels(ctx, monthsToShow.map((m, index) => ({
+                    x: paddingLeft + index * xStep, year: m.year, month: m.month
+                })), height - paddingBottom + 22);
             };
 
             // Hover both Trends series using the same tooltip system.
