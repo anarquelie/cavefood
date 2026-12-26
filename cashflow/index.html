@@ -201,6 +201,9 @@
         .ahead-chart .line { fill: none; stroke: var(--green); stroke-width: 3; vector-effect: non-scaling-stroke; }
         .ahead-chart .zero { stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
         .ahead-chart .tick { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+        .ahead-chart .grid { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 4; vector-effect: non-scaling-stroke; }
+        .ahead-chart .axis { stroke: var(--ink-soft); stroke-width: 1; vector-effect: non-scaling-stroke; }
+        .ahead-chart .y-label { text-anchor: end; dominant-baseline: middle; }
         .ahead-chart text { font-size: 19px; fill: var(--ink-soft); }
         .ahead-chart .low { fill: var(--orange); stroke: #fff; stroke-width: 3; }
         .ahead-chart .low.short { fill: var(--red); }
@@ -2432,7 +2435,10 @@
                 });
             }
 
-            const sorted = [...displayTransactions].sort((a, b) => new Date(b.date) - new Date(a.date));
+            // Newest first. On the same day, the same order as the Ahead tab, read from the bottom up.
+            const sorted = [...displayTransactions].sort((a, b) => b.date.localeCompare(a.date) || b.amount - a.amount);
+            // Future rows show the Ahead balance: what is left after each planned payment.
+            const aheadBalance = new Map(calculateAhead().steps.map(step => [step.t.id, step.balance]));
             
             const categoryEmojis = {
                 'Living': '🏠',
@@ -2460,7 +2466,7 @@
 
                 return {
                     ...t,
-                    balance: upToDate,
+                    balance: aheadBalance.has(t.id) ? aheadBalance.get(t.id) : upToDate,
                     category: category
                 };
             }).reverse();
@@ -2586,14 +2592,28 @@
         }
 
         function aheadChart(today, start, steps, lowest) {
-            const W = 600, H = 250, left = 8, right = 8, top = 16, bottom = 30;
+            const W = 600, H = 250, left = 104, right = 8, top = 16, bottom = 30;
             const time = day => new Date(day + 'T00:00:00').getTime();
             const first = time(today);
             const span = Math.max(1, time(steps[steps.length - 1].t.date) - first) * 1.04;
             const values = [start, 0, ...steps.map(s => s.balance)];
-            const max = Math.max(...values), min = Math.min(...values);
+
+            // Y axis: round steps of 1, 2, 2.5 or 5 × 10ⁿ, and the axis starts and ends on a step
+            const rough = Math.max((Math.max(...values) - Math.min(...values)) / 4, 1);
+            const power = Math.pow(10, Math.floor(Math.log10(rough)));
+            const step = [1, 2, 2.5, 5, 10].map(f => f * power).find(s => s >= rough);
+            const min = Math.floor(Math.min(...values) / step) * step;
+            const max = Math.ceil(Math.max(...values) / step) * step;
             const x = day => left + (time(day) - first) / span * (W - left - right);
             const y = value => top + (max - value) / Math.max(1, max - min) * (H - top - bottom);
+
+            let axis = `<line class="axis" x1="${left}" x2="${left}" y1="${top}" y2="${H - bottom}"/>`;
+            for (let v = min; v <= max + step / 2; v += step) {
+                const at = y(v).toFixed(1);
+                const label = (v < 0 ? '−' : '') + '€' + Math.abs(Math.round(v)).toLocaleString('en-US');
+                if (Math.round(v) !== 0) axis += `<line class="grid" x1="${left}" x2="${W - right}" y1="${at}" y2="${at}"/>`;
+                axis += `<text class="y-label" x="${left - 8}" y="${at}">${label}</text>`;
+            }
 
             let line = `M${left} ${y(start).toFixed(1)}`;
             steps.forEach(s => { line += `H${x(s.t.date).toFixed(1)}V${y(s.balance).toFixed(1)}`; });
@@ -2610,6 +2630,7 @@
 
             return `
                 <svg class="ahead-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Balance from today to ${longDay(steps[steps.length - 1].t.date)}. Lowest point ${euro(lowest.balance)} on ${longDay(lowest.t.date)}.">
+                    ${axis}
                     ${months}
                     <path class="area" d="${line}V${y(0).toFixed(1)}H${left}Z"/>
                     <line class="zero" x1="${left}" x2="${W - right}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}"/>
