@@ -205,6 +205,10 @@
         .ahead-chart .low { fill: var(--orange); stroke: #fff; stroke-width: 3; }
         .ahead-chart .low.short { fill: var(--red); }
         .ahead-note { font-size: 14px; color: var(--ink-soft); padding: 10px 4px 0; }
+        .overdue-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); color: var(--ink); }
+        .overdue-row:first-of-type { margin-top: 8px; }
+        .paid-btn { flex: none; min-height: 36px; padding: 0 16px; border-radius: 8px; background: var(--green); color: #fff; font-size: 14px; font-weight: 600; }
+        .paid-btn:disabled { opacity: .5; }
         .low-tag { color: #9a4d08; font-weight: 600; }
 
         /* Charts */
@@ -1903,6 +1907,20 @@
             }
         }
 
+        // Google sends an error page instead of data when the script fails. Keep its message.
+        async function readGoogleAnswer(response) {
+            const text = await response.text();
+            try {
+                return JSON.parse(text);
+            } catch (notJson) {
+                const page = new DOMParser().parseFromString(text, 'text/html');
+                page.querySelectorAll('script, style').forEach(el => el.remove());
+                const box = page.querySelector('.errorMessage') || page.body;
+                const said = (box ? box.textContent : '').replace(/\s+/g, ' ').trim();
+                throw new Error(said ? `Google says: ${said.slice(0, 160)}` : 'Google sent an empty answer.');
+            }
+        }
+
         async function loadFromSheet() {
             if (!scriptUrl) return;
 
@@ -1910,16 +1928,17 @@
 
             try {
                 const response = await fetch(`${scriptUrl}?action=read`);
-                if (!response.ok) throw new Error('Google did not send the sheet.');
+                if (!response.ok) throw new Error(`Google answered with error ${response.status}.`);
 
-                const result = await response.json();
-                if (!result.success) throw new Error(result.error || 'Unknown error');
+                const result = await readGoogleAnswer(response);
+                if (!result.success) throw new Error(result.error ? `Google says: ${result.error}` : 'Google did not send the sheet.');
 
                 applySheet(result);
                 updateSyncStatus('synced', 'Synced with Google Sheets');
             } catch (error) {
                 console.error('Error loading sheet:', error);
-                updateSyncStatus('error', 'Could not load your sheet.');
+                const reason = error instanceof TypeError ? 'Check your connection.' : error.message;
+                updateSyncStatus('error', `Could not load your sheet. ${reason}`);
                 if (!sheetLoaded) {
                     document.getElementById('transactionsList').innerHTML =
                         '<div class="empty-state">Your transactions could not be loaded. Nothing in your sheet has changed. Check your connection, then tap Try again.</div>';
@@ -2228,11 +2247,14 @@
 
             const signed = transactionType === 'expense' ? -Math.abs(amount) : Math.abs(amount);
             const category = document.getElementById('categoryInput').value;
+            // With "auto", save the category the app detects, so the sheet and the widget see it too.
+            // Money in stays empty: Income is not one of the sheet's categories.
+            const detected = categorizeTransaction(eventName, signed, document.getElementById('commentInput').value, '');
             const toRow = date => [
                 date,
                 eventName,
                 signed,
-                category !== 'auto' ? category : '',
+                category !== 'auto' ? category : (detected === 'Income' ? '' : detected),
                 document.getElementById('statusInput').value === '✅' ? 'TRUE' : 'FALSE',
                 document.getElementById('commentInput').value
             ];
@@ -2499,6 +2521,23 @@
             return { today, start, steps, lowest, overdue };
         }
 
+        // Marks one expected row as paid (✅), with the same safe update as editing it.
+        async function markPaid(id, button) {
+            if (savingBlocked()) return;
+            const t = transactions.find(x => x.id === id);
+            if (!t) return;
+            button.disabled = true;
+            const after = t.raw.slice(0, 6);
+            after[4] = 'TRUE';
+            const saved = await saveChange({ action: 'update', row: t.id, before: t.raw, after });
+            if (!saved) {
+                const message = document.getElementById('formError').textContent.replace(/^Not saved\. /, '');
+                showFormError('');
+                button.disabled = false;
+                showExplanation('Not marked as paid\n\n' + message);
+            }
+        }
+
         function longDay(day) {
             return new Date(day + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
         }
@@ -2508,7 +2547,14 @@
             const view = document.getElementById('aheadContent');
 
             const note = overdue.length === 0 ? '' : `
-                <p class="ahead-note">Not counted: ${overdue.map(t => `${esc(t.event)} (${euro(t.amount)}, ${formatDate(t.date)})`).join(', ')}. ${overdue.length === 1 ? 'It is' : 'They are'} still marked Expected, but the date has passed.</p>`;
+                <div class="ahead-note">
+                    <p>Not counted: ${overdue.length === 1 ? 'this is' : 'these are'} still marked Expected, but the date has passed. Tap Paid once the money has really moved.</p>
+                    ${overdue.map(t => `
+                    <div class="overdue-row">
+                        <span>${esc(t.event)}, ${euro(t.amount)}, ${formatDate(t.date)}</span>
+                        <button type="button" class="paid-btn" onclick="markPaid(${t.id}, this)">Paid</button>
+                    </div>`).join('')}
+                </div>`;
 
             if (steps.length === 0) {
                 view.innerHTML = `<div class="empty-state">Nothing is planned yet. Add your next salary, rent and other expected payments to see where your balance goes.</div>${note}`;
