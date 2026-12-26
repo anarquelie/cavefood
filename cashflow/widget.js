@@ -6,7 +6,7 @@
 // ============================================
 // CONFIGURATION - REPLACE WITH YOUR INFO
 // ============================================
-const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxTExUWOXRnh9t9nBmCQRSIiVsLQnTHGMnlXQ7AtbhFJDSE8j0RJK7WEWUmT-D52nfvig/exec"; // Replace with your actual URL
+const SCRIPT_URL = "PASTE_YOUR_URL_HERE_ON_YOUR_PHONE_ONLY"; // Replace with your actual URL
 // Example: "https://script.google.com/macros/s/AKfycbz.../exec"
 
 // ============================================
