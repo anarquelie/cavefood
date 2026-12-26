@@ -35,6 +35,15 @@
             --note: #0f4a36;
             --note-light: #b9e3cd;
             --green: #1b7f54;
+            --accent: #1b7f54;
+            --edge: #9db8ab;
+            --edge-soft: #b5cbbf;
+            --grid: #dce8e1;
+            --rule: #e4eee8;
+            --hover: #f3f9f5;
+            --note-rule: rgba(185,227,205,0.4);
+            --focus: rgba(27,127,84,0.2);
+            --overlay: rgba(8,36,26,0.6);
             --orange: #f08a2c;
             --red: #c2353a;
             --figures: 'Bricolage', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -109,7 +118,7 @@
         .split-key b { color: #ffc48c; font-weight: 600; }
 
         .note-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
-        .note-pair button { text-align: left; border-top: 1px solid rgba(185,227,205,.4); padding-top: 10px; }
+        .note-pair button { text-align: left; border-top: 1px solid var(--note-rule); padding-top: 10px; }
         .note-pair .label { display: block; font-size: 13px; color: var(--note-light); }
         .note-pair .amount { display: block; font-family: var(--figures); font-size: 23px; font-weight: 600; letter-spacing: -.015em; }
         .note-pair .amount.negative { color: #ffa396; }
@@ -140,7 +149,7 @@
             border-top: 3px solid transparent;
             margin-top: -1px;
         }
-        .tabs button[aria-current="page"] { color: var(--ink); font-weight: 650; border-top-color: var(--green); }
+        .tabs button[aria-current="page"] { color: var(--ink); font-weight: 650; border-top-color: var(--accent); }
         .tabs svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
         .list-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 0 14px; }
@@ -149,9 +158,9 @@
         .btn { min-height: 46px; padding: 0 18px; border-radius: 8px; font-size: 15px; font-weight: 600; white-space: nowrap; }
         .btn:active { transform: translateY(1px); }
         .btn:disabled { opacity: .5; cursor: not-allowed; }
-        .btn-primary { background: var(--green); color: #fff; }
+        .btn-primary { background: var(--accent); color: #fff; }
         .btn-primary:hover { background: #156743; }
-        .btn-secondary { background: transparent; box-shadow: inset 0 0 0 1.5px #9db8ab; }
+        .btn-secondary { background: transparent; box-shadow: inset 0 0 0 1.5px var(--edge); }
         .btn-secondary:hover { background: #d5e6dc; }
         .btn-danger { color: var(--red); box-shadow: inset 0 0 0 1.5px var(--red); }
         .btn-danger:hover { background: #fbe9e8; }
@@ -170,8 +179,8 @@
             padding: 11px 14px;
             text-align: left;
         }
-        .transaction-item + .transaction-item { border-top: 1px solid #e4eee8; }
-        .transaction-item:hover { background: #f3f9f5; }
+        .transaction-item + .transaction-item { border-top: 1px solid var(--rule); }
+        .transaction-item:hover { background: var(--hover); }
         .transaction-item:focus-visible { outline-offset: -3px; }
         .transaction-emoji { font-size: 22px; line-height: 1; text-align: center; }
         .transaction-event, .transaction-date { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -210,7 +219,7 @@
         .ahead-note { font-size: 14px; color: var(--ink-soft); padding: 10px 4px 0; }
         .overdue-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); color: var(--ink); }
         .overdue-row:first-of-type { margin-top: 8px; }
-        .paid-btn { flex: none; min-height: 36px; padding: 0 16px; border-radius: 8px; background: var(--green); color: #fff; font-size: 14px; font-weight: 600; }
+        .paid-btn { flex: none; min-height: 36px; padding: 0 16px; border-radius: 8px; background: var(--accent); color: #fff; font-size: 14px; font-weight: 600; }
         .paid-btn:disabled { opacity: .5; }
         .low-tag { color: #9a4d08; font-weight: 600; }
 
@@ -227,7 +236,7 @@
         .donut div { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 14px; color: var(--ink-soft); }
         .donut strong { font-family: var(--figures); font-size: 27px; font-weight: 650; letter-spacing: -.02em; color: var(--ink); }
         .category-row { display: grid; grid-template-columns: 38px 1fr auto auto; gap: 12px; align-items: center; width: 100%; padding: 9px 8px; text-align: left; border-radius: 8px; }
-        .category-row:hover { background: #f0f7f3; }
+        .category-row:hover { background: var(--hover); }
         .category-row .chip { width: 38px; height: 38px; display: grid; place-items: center; font-size: 19px; border-radius: 8px; background: color-mix(in srgb, var(--c) 18%, #fff); box-shadow: inset 0 -4px 0 var(--c); }
         .category-row .name { font-weight: 600; }
         .category-row .sum { font-weight: 650; font-variant-numeric: tabular-nums; }
@@ -238,15 +247,15 @@
         .category-detail .transaction-item { cursor: default; grid-template-columns: minmax(0, 1fr) auto; padding: 10px 8px; }
 
         /* Sheets that open over the page */
-        .overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(8,36,26,.6); display: flex; align-items: flex-end; justify-content: center; }
+        .overlay { position: fixed; inset: 0; z-index: 1000; background: var(--overlay); display: flex; align-items: flex-end; justify-content: center; }
         .overlay.top { z-index: 2000; }
         .form-card { width: 100%; max-width: 520px; max-height: 94vh; max-height: 94dvh; overflow-y: auto; background: var(--sheet); border-radius: 18px 18px 0 0; padding: 22px 20px calc(20px + env(safe-area-inset-bottom)); }
         .form-title { font-family: var(--figures); font-size: 25px; font-weight: 650; letter-spacing: -.02em; margin-bottom: 14px; }
         .form-group { margin-bottom: 14px; min-width: 0; }
         .form-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: end; }
         label, .field-label { display: block; margin-bottom: 5px; font-size: 14px; font-weight: 600; }
-        input, select, textarea { width: 100%; max-width: 100%; min-width: 0; height: 48px; padding: 0 13px; border: 1.5px solid #9db8ab; border-radius: 8px; background: #fff; font-size: 16px; }
-        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(27,127,84,.2); }
+        input, select, textarea { width: 100%; max-width: 100%; min-width: 0; height: 48px; padding: 0 13px; border: 1.5px solid var(--edge); border-radius: 8px; background: #fff; font-size: 16px; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--focus); }
         input::placeholder, textarea::placeholder { color: #6b8579; }
         input[type="date"] { -webkit-appearance: none; appearance: none; text-align: left; }
         input[type="date"]::-webkit-date-and-time-value { text-align: left; }
@@ -262,10 +271,10 @@
         #categoryButtons { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
         .category-btn { height: 46px; font-size: 21px; border-radius: 8px; background: var(--paper); }
         .category-btn:hover { background: #d2e4da; }
-        .category-btn.selected { background: #fff; box-shadow: inset 0 0 0 2.5px var(--green); }
+        .category-btn.selected { background: #fff; box-shadow: inset 0 0 0 2.5px var(--accent); }
 
-        .text-btn { padding: 8px 0; color: var(--green); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-        #selectedDatesDisplay { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--green); }
+        .text-btn { padding: 8px 0; color: var(--accent); font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+        #selectedDatesDisplay { margin-top: 8px; font-size: 14px; font-weight: 600; color: var(--accent); }
         .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
         .controls .btn { flex: 1; }
         .date-row { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line); }
@@ -273,7 +282,7 @@
         #selectedDatesList { max-height: 220px; overflow-y: auto; margin: 12px 0; }
 
         #explain { margin: auto; width: min(420px, calc(100vw - 32px)); border: 0; border-radius: 14px; padding: 22px 20px 20px; color: var(--ink); }
-        #explain::backdrop { background: rgba(8,36,26,.6); }
+        #explain::backdrop { background: var(--overlay); }
         #explain p { white-space: pre-line; margin-bottom: 18px; line-height: 1.55; font-variant-numeric: tabular-nums; }
 
         /* First connection */
@@ -297,9 +306,9 @@
             .my-money { margin-top: 13vh; }
             .my-money .amount { font-size: 70px; }
             .work { width: 100%; max-width: 760px; margin: 0 auto; padding: 26px 40px 60px; }
-            .tabs { position: static; background: none; border: 0; border-bottom: 1px solid #b5cbbf; padding: 0; display: flex; gap: 26px; }
+            .tabs { position: static; background: none; border: 0; border-bottom: 1px solid var(--edge-soft); padding: 0; display: flex; gap: 26px; }
             .tabs button { flex-direction: row; gap: 7px; font-size: 15px; padding: 8px 0 12px; border-top: 0; border-bottom: 3px solid transparent; margin: 0 0 -2px; }
-            .tabs button[aria-current="page"] { border-bottom-color: var(--green); }
+            .tabs button[aria-current="page"] { border-bottom-color: var(--accent); }
             .tabs svg { width: 19px; height: 19px; }
             .chart-box { padding-bottom: 420px; }
             .wide { display: inline; }
@@ -308,6 +317,29 @@
 
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
     </style>
+    <script>
+        // Each time the app opens, it takes the colours of one euro banknote (Europa series).
+        // All five are equally easy to read: only the colour changes, not the brightness.
+        const BANKNOTES = {
+            5: {"paper": "#ebeced", "ink": "#293034", "ink-soft": "#5e6265", "line": "#dadbdd", "note": "#37424a", "note-light": "#d6dadd", "accent": "#60727f", "edge": "#afb2b5", "edge-soft": "#c4c6c8", "grid": "#e4e5e6", "rule": "#ebecec", "hover": "#f7f8f8", "note-rule": "rgba(214,218,221,0.4)", "focus": "rgba(96,114,127,0.2)", "overlay": "rgba(27,32,36,0.6)"},
+            10: {"paper": "#f3eaeb", "ink": "#57191d", "ink-soft": "#7c595b", "line": "#e5d8d9", "note": "#7e1a20", "note-light": "#eed3d5", "accent": "#d32e39", "edge": "#c3adae", "edge-soft": "#d4c2c3", "grid": "#ede3e4", "rule": "#f2eaea", "hover": "#fbf7f7", "note-rule": "rgba(238,211,213,0.4)", "focus": "rgba(211,46,57,0.2)", "overlay": "rgba(62,14,17,0.6)"},
+            20: {"paper": "#e8edf2", "ink": "#162f4e", "ink-soft": "#556375", "line": "#d6dce3", "note": "#184174", "note-light": "#cedbeb", "accent": "#2a70c5", "edge": "#a8b3c0", "edge-soft": "#bec7d1", "grid": "#e1e6eb", "rule": "#e8ecf1", "hover": "#f6f8fa", "note-rule": "rgba(206,219,235,0.4)", "focus": "rgba(42,112,197,0.2)", "overlay": "rgba(12,32,56,0.6)"},
+            50: {"paper": "#f1ebe7", "ink": "#452714", "ink-soft": "#715e52", "line": "#e2dad4", "note": "#643414", "note-light": "#e9d6c9", "accent": "#ab5a24", "edge": "#beafa5", "edge-soft": "#d0c4bc", "grid": "#eae4e0", "rule": "#f0ebe7", "hover": "#faf7f5", "note-rule": "rgba(233,214,201,0.4)", "focus": "rgba(171,90,36,0.2)", "overlay": "rgba(48,26,11,0.6)"},
+            100: {"paper": "#e3efe8", "ink": "#0f3528", "ink-soft": "#4b685c", "line": "#cfdfd6", "note": "#0f4a36", "note-light": "#b9e3cd", "accent": "#1b7f54", "edge": "#9db8ab", "edge-soft": "#b5cbbf", "grid": "#dce8e1", "rule": "#e4eee8", "hover": "#f3f9f5", "note-rule": "rgba(185,227,205,0.4)", "focus": "rgba(27,127,84,0.2)", "overlay": "rgba(8,36,26,0.6)"}
+        };
+        (function () {
+            let last = null;
+            try { last = localStorage.getItem('banknote'); } catch (e) {}
+            const choices = Object.keys(BANKNOTES).filter(note => note !== last);
+            const note = choices[Math.floor(Math.random() * choices.length)];
+            try { localStorage.setItem('banknote', note); } catch (e) {}
+            for (const [name, value] of Object.entries(BANKNOTES[note])) {
+                document.documentElement.style.setProperty('--' + name, value);
+            }
+            document.documentElement.dataset.banknote = note;
+            document.querySelector('meta[name="theme-color"]').content = BANKNOTES[note].note;
+        })();
+    </script>
 </head>
 <body>
     <!-- Setup instructions (shown only if not connected) -->
@@ -555,6 +587,11 @@
 
         // Month names under a chart. ticks: [{ x, year, month }], month 0–11.
         // Skips months when the names would overlap, and adds the year when it changes.
+        // A colour of the current banknote, for the charts
+        function themed(name) {
+            return getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim();
+        }
+
         function drawMonthLabels(ctx, ticks, y) {
             const labelsEvery = every => {
                 const labels = [];
@@ -843,7 +880,7 @@
             if (amounts.length === 0 || width <= 0 || height <= 0) {
                 ctx.clearRect(0, 0, width, height);
                 ctx.font = '16px sans-serif';
-                ctx.fillStyle = '#4b685c';
+                ctx.fillStyle = themed('ink-soft');
                 ctx.textAlign = 'center';
                 ctx.fillText('No data available', width / 2, height / 2);
                 return;
@@ -973,7 +1010,7 @@
                 // Grid
                 // -----------------------------
                 ctx.save();
-                ctx.strokeStyle = '#dce8e1';
+                ctx.strokeStyle = themed('grid');
                 ctx.lineWidth = 1;
                 ctx.setLineDash([3, 4]);
 
@@ -993,7 +1030,7 @@
                 // -----------------------------
                 // Y-axis labels
                 // -----------------------------
-                ctx.fillStyle = '#4b685c';
+                ctx.fillStyle = themed('ink-soft');
                 ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
                 ctx.textAlign = 'right';
                 ctx.textBaseline = 'middle';
@@ -1009,7 +1046,7 @@
                 // -----------------------------
                 // Axes
                 // -----------------------------
-                ctx.strokeStyle = '#b5cbbf';
+                ctx.strokeStyle = themed('edge-soft');
                 ctx.lineWidth = 1;
                 ctx.setLineDash([]);
                 ctx.beginPath();
@@ -1021,7 +1058,7 @@
                 // Zero line for Real Money.
                 if (showingMyMoney && minAmount < 0 && maxAmount > 0) {
                     ctx.save();
-                    ctx.strokeStyle = '#0f3528';
+                    ctx.strokeStyle = themed('ink');
                     ctx.setLineDash([5, 4]);
                     ctx.beginPath();
                     ctx.moveTo(paddingLeft, getY(0));
@@ -1119,7 +1156,7 @@
                 // -----------------------------
                 // Month labels
                 // -----------------------------
-                ctx.fillStyle = '#4b685c';
+                ctx.fillStyle = themed('ink-soft');
                 ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'alphabetic';
@@ -1413,7 +1450,7 @@
 
                 // Same grid and Y-axis typography as Debt / Real Money.
                 ctx.save();
-                ctx.strokeStyle = '#dce8e1';
+                ctx.strokeStyle = themed('grid');
                 ctx.lineWidth = 1;
                 ctx.setLineDash([3, 4]);
                 for (let i = 0; i <= ySteps; i++) {
@@ -1426,7 +1463,7 @@
                 }
                 ctx.restore();
 
-                ctx.fillStyle = '#4b685c';
+                ctx.fillStyle = themed('ink-soft');
                 ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
                 ctx.textAlign = 'right';
                 ctx.textBaseline = 'middle';
@@ -1436,7 +1473,7 @@
                 }
 
                 // Same axes.
-                ctx.strokeStyle = '#b5cbbf';
+                ctx.strokeStyle = themed('edge-soft');
                 ctx.lineWidth = 1;
                 ctx.setLineDash([]);
                 ctx.beginPath();
@@ -1496,7 +1533,7 @@
                 ctx.restore();
 
                 // Same month-label typography and placement.
-                ctx.fillStyle = '#4b685c';
+                ctx.fillStyle = themed('ink-soft');
                 ctx.font = '12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'alphabetic';
@@ -2803,16 +2840,42 @@
             }, 100);
         });
 
-        // Fine engraved lines, like the ones on a banknote
-        document.getElementById('guilloche').innerHTML = Array.from({ length: 16 }, (_, k) => {
-            let d = '';
-            for (let i = 0; i <= 240; i++) {
-                const a = i / 240 * 2 * Math.PI;
-                const r = 118 + 4.2 * k + 34 * Math.sin(9 * a + k * 0.2) * (1 - k / 22);
-                d += `${i ? 'L' : 'M'}${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`;
-            }
-            return `<path d="${d}Z"/>`;
-        }).join('');
+        // Fine engraved lines, like the ones on a banknote: each note has its own
+        function line(points, close) {
+            return '<path d="' + points.map(([x, y], i) => (i ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1)).join('') + (close ? 'Z' : '') + '"/>';
+        }
+        function ring(steps, radius) {
+            return line(Array.from({ length: steps + 1 }, (_, i) => {
+                const a = i / steps * 2 * Math.PI, r = radius(a);
+                return [r * Math.cos(a), r * Math.sin(a)];
+            }), true);
+        }
+        const PATTERNS = {
+            // €5: a band of small loops
+            5: () => Array.from({ length: 10 }, (_, k) => line(Array.from({ length: 1201 }, (_, i) => {
+                const t = i / 1200 * 2 * Math.PI + k * 0.03, loop = 18 + 2.6 * k;
+                return [150 * Math.cos(t) + loop * Math.cos(15 * t), 150 * Math.sin(t) + loop * Math.sin(15 * t)];
+            }), true)),
+            // €10: waves crossing at regular knots, like a woven ribbon
+            10: () => Array.from({ length: 13 }, (_, k) =>
+                ring(480, a => 155 + 40 * (k / 6 - 1) * Math.sin(14 * a))),
+            // €20: rings of pointed arches
+            20: () => Array.from({ length: 14 }, (_, k) =>
+                ring(360, a => 104 + 5 * k + 38 * Math.abs(Math.cos(6 * a + k * 0.07)) * (1 - k / 24))),
+            // €50: two sets of spirals crossing, like a sunflower
+            50: () => Array.from({ length: 64 }, (_, k) => {
+                const turn = k < 32 ? 1.6 : -1.6, start = (k % 32) / 32 * 2 * Math.PI;
+                return line(Array.from({ length: 41 }, (_, i) => {
+                    const r = 112 + 88 * i / 40, a = start + turn * Math.log(r / 112);
+                    return [r * Math.cos(a), r * Math.sin(a)];
+                }));
+            }),
+            // €100: the original wavy rosette
+            100: () => Array.from({ length: 16 }, (_, k) =>
+                ring(240, a => 118 + 4.2 * k + 34 * Math.sin(9 * a + k * 0.2) * (1 - k / 22)))
+        };
+        document.getElementById('guilloche').innerHTML =
+            (PATTERNS[document.documentElement.dataset.banknote] || PATTERNS[100])().join('');
 
         // Close a sheet with Escape or by tapping outside it
         document.getElementById('transactionForm').addEventListener('mousedown', e => { if (e.target === e.currentTarget) toggleForm(); });
